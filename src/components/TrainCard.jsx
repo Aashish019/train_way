@@ -1,8 +1,11 @@
 'use client';
 
-import { Clock, MapPin, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
+import { Clock, MapPin, AlertCircle, CheckCircle, TrendingUp, ChevronDown, ChevronUp } from 'lucide-react';
+import { useState } from 'react';
 
 export default function TrainCard({ train }) {
+    const [showRoute, setShowRoute] = useState(false);
+
     if (!train) return null;
 
     // Handle different data structures from API
@@ -12,6 +15,7 @@ export default function TrainCard({ train }) {
     const nextStation = train.next_station_name || train.nextStation || 'Unknown';
     const delay = train.delay || 0;
     const status = train.status || 'Unknown';
+    const currentStationCode = train.current_station || train.currentStation;
 
     // Determine status badge
     const getStatusBadge = () => {
@@ -115,8 +119,6 @@ export default function TrainCard({ train }) {
                     }}>
                         <span>Journey Progress</span>
                         <span>{(() => {
-                            // Calculate progress based on current station position
-                            const currentStationCode = train.current_station || train.currentStation;
                             const route = train.route || [];
                             const currentStationIndex = route.findIndex(
                                 station => station.station_code === currentStationCode
@@ -137,8 +139,6 @@ export default function TrainCard({ train }) {
                     }}>
                         <div style={{
                             width: (() => {
-                                // Calculate progress based on current station position
-                                const currentStationCode = train.current_station || train.currentStation;
                                 const route = train.route || [];
                                 const currentStationIndex = route.findIndex(
                                     station => station.station_code === currentStationCode
@@ -177,21 +177,174 @@ export default function TrainCard({ train }) {
                 )}
             </div>
 
-            {/* Action Buttons */}
+            {/* Route Timeline Toggle */}
             <div style={{
-                display: 'flex',
-                gap: 'var(--spacing-sm)',
                 marginTop: 'var(--spacing-lg)',
                 paddingTop: 'var(--spacing-md)',
                 borderTop: '1px solid var(--color-border)',
             }}>
-                <button className="btn btn-primary" style={{ flex: 1 }}>
-                    View on Map
-                </button>
-                <button className="btn btn-secondary" style={{ flex: 1 }}>
-                    Full Schedule
+                <button
+                    className="btn btn-secondary"
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-sm)' }}
+                    onClick={() => setShowRoute(!showRoute)}
+                >
+                    {showRoute ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                    {showRoute ? 'Hide Route' : 'Show Full Route'}
                 </button>
             </div>
+
+            {/* Route Timeline Visualization */}
+            {showRoute && train.route && train.route.length > 0 && (
+                <div style={{
+                    marginTop: 'var(--spacing-lg)',
+                    maxHeight: '500px',
+                    overflowY: 'auto',
+                    padding: 'var(--spacing-md)',
+                    background: 'var(--color-surface)',
+                    borderRadius: 'var(--radius-md)',
+                }}>
+                    {train.route.map((station, index) => {
+                        const isCurrentStation = station.station_code === currentStationCode;
+                        const isPassed = train.route.findIndex(s => s.station_code === currentStationCode) > index;
+                        const isLast = index === train.route.length - 1;
+
+                        return (
+                            <div key={station.station_code || index} style={{
+                                display: 'flex',
+                                gap: 'var(--spacing-md)',
+                                position: 'relative',
+                                paddingBottom: isLast ? 0 : 'var(--spacing-lg)',
+                            }}>
+                                {/* Timeline Line */}
+                                <div style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    position: 'relative',
+                                }}>
+                                    {/* Station Dot or Train */}
+                                    {isCurrentStation ? (
+                                        <div style={{
+                                            fontSize: '24px',
+                                            lineHeight: 1,
+                                            zIndex: 2,
+                                            animation: 'pulse 2s ease-in-out infinite',
+                                        }}>
+                                            🚂
+                                        </div>
+                                    ) : (
+                                        <div style={{
+                                            width: '12px',
+                                            height: '12px',
+                                            borderRadius: '50%',
+                                            background: isPassed
+                                                ? 'var(--color-success)'
+                                                : 'var(--color-border)',
+                                            zIndex: 2,
+                                            transition: 'all var(--transition-base)',
+                                        }} />
+                                    )}
+
+                                    {/* Connecting Line */}
+                                    {!isLast && (
+                                        <div style={{
+                                            width: '3px',
+                                            flex: 1,
+                                            background: isPassed
+                                                ? 'var(--gradient-primary)'
+                                                : 'var(--color-border)',
+                                            position: 'absolute',
+                                            top: isCurrentStation ? '24px' : '12px',
+                                            bottom: 0,
+                                            left: '50%',
+                                            transform: 'translateX(-50%)',
+                                        }} />
+                                    )}
+                                </div>
+
+                                {/* Station Info */}
+                                <div style={{
+                                    flex: 1,
+                                    paddingBottom: isLast ? 0 : 'var(--spacing-md)',
+                                }}>
+                                    <div style={{
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'flex-start',
+                                        marginBottom: 'var(--spacing-xs)',
+                                    }}>
+                                        <div>
+                                            <div style={{
+                                                fontWeight: isCurrentStation ? 'var(--font-weight-bold)' : 'var(--font-weight-semibold)',
+                                                fontSize: isCurrentStation ? 'var(--font-size-base)' : 'var(--font-size-sm)',
+                                                color: isCurrentStation ? 'var(--color-primary-light)' : 'var(--color-text-primary)',
+                                            }}>
+                                                {station.station_name}
+                                                {isCurrentStation && (
+                                                    <span style={{
+                                                        marginLeft: 'var(--spacing-sm)',
+                                                        fontSize: 'var(--font-size-xs)',
+                                                        color: 'var(--color-primary)',
+                                                        background: 'rgba(59, 130, 246, 0.1)',
+                                                        padding: '2px 8px',
+                                                        borderRadius: 'var(--radius-sm)',
+                                                    }}>
+                                                        Current
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div style={{
+                                                fontSize: 'var(--font-size-xs)',
+                                                color: 'var(--color-text-muted)',
+                                                fontFamily: 'var(--font-mono)',
+                                            }}>
+                                                {station.station_code}
+                                            </div>
+                                        </div>
+
+                                        <div style={{ textAlign: 'right' }}>
+                                            {station.arrival && (
+                                                <div style={{
+                                                    fontSize: 'var(--font-size-xs)',
+                                                    color: 'var(--color-text-muted)',
+                                                }}>
+                                                    Arr: {station.arrival}
+                                                </div>
+                                            )}
+                                            {station.departure && (
+                                                <div style={{
+                                                    fontSize: 'var(--font-size-xs)',
+                                                    color: 'var(--color-text-muted)',
+                                                }}>
+                                                    Dep: {station.departure}
+                                                </div>
+                                            )}
+                                            {station.platform && (
+                                                <div style={{
+                                                    fontSize: 'var(--font-size-xs)',
+                                                    color: 'var(--color-info)',
+                                                    marginTop: '2px',
+                                                }}>
+                                                    Platform {station.platform}
+                                                </div>
+                                            )}
+                                            {station.delay > 0 && (
+                                                <div style={{
+                                                    fontSize: 'var(--font-size-xs)',
+                                                    color: 'var(--color-warning)',
+                                                    marginTop: '2px',
+                                                }}>
+                                                    +{station.delay} min
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
         </div>
     );
 }
