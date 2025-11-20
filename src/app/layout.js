@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <nav className="glass" style={{
           position: 'sticky',
           top: 0,
@@ -38,8 +38,16 @@ export default function RootLayout({ children }) {
           padding: 'var(--spacing-md) 0',
           marginBottom: 'var(--spacing-xl)',
         }}>
-          <div className="container flex items-center justify-between">
-            <div className="flex items-center gap-md">
+          <div className="container" style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 'var(--spacing-md)',
+            }}>
               <div style={{
                 width: '40px',
                 height: '40px',
@@ -59,10 +67,6 @@ export default function RootLayout({ children }) {
               }}>
                 <span className="gradient-text">Train Tracker</span>
               </h1>
-            </div>
-
-            <div className="flex items-center gap-md">
-              <a href="/" className="btn btn-secondary">Home</a>
             </div>
           </div>
         </nav>
