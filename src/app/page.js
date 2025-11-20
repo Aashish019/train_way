@@ -105,64 +105,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Features */}
-      <section className="container" style={{ marginBottom: 'var(--spacing-2xl)' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: 'var(--spacing-xl)' }}>
-          Features
-        </h2>
-        <div className="grid grid-cols-3" style={{
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-        }}>
-          <div className="card-glass" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 'var(--spacing-md)' }}>🚄</div>
-            <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Live Tracking</h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              Real-time train location updates from official sources
-            </p>
-          </div>
-
-          <div className="card-glass" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 'var(--spacing-md)' }}>⏱️</div>
-            <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Delay Tracking</h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              Get accurate delay information and estimated arrival times for all stations
-            </p>
-          </div>
-
-          <div className="card-glass" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 'var(--spacing-md)' }}>🔍</div>
-            <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Smart Search</h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              Search trains by number or name with instant results and autocomplete
-            </p>
-          </div>
-
-          <div className="card-glass" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 'var(--spacing-md)' }}>🔔</div>
-            <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Smart Alerts</h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              Get notified about delays, platform changes, and cancellations
-            </p>
-          </div>
-
-          <div className="card-glass" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 'var(--spacing-md)' }}>🗺️</div>
-            <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Interactive Maps</h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              Visualize train routes and track progress on an interactive map
-            </p>
-          </div>
-
-          <div className="card-glass" style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '3rem', marginBottom: 'var(--spacing-md)' }}>📱</div>
-            <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Mobile Ready</h3>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              Fully responsive design works perfectly on all devices
-            </p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
