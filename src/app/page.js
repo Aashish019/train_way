@@ -45,7 +45,7 @@ export default function HomePage() {
 
     // Set up new interval if auto-refresh is enabled and we have a train number
     if (autoRefresh && currentTrainNumber) {
-      refreshIntervalRef.current = setInterval(refreshData, 30000); // 30 seconds
+      refreshIntervalRef.current = setInterval(refreshData, 15000); // 15 seconds
     }
 
     // Cleanup on unmount or when dependencies change
