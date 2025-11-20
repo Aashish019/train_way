@@ -9,7 +9,11 @@ import { getLiveTrainStatus } from '@/lib/api/trainApi';
 export default function HomePage() {
   const [searchResults, setSearchResults] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [currentTrainNumber, setCurrentTrainNumber] = useState(null);
   const resultsRef = useRef(null);
+  const refreshIntervalRef = useRef(null);
 
   // Scroll to results when they load
   useEffect(() => {
@@ -18,26 +22,75 @@ export default function HomePage() {
     }
   }, [searchResults, loading]);
 
+  // Auto-refresh functionality
+  useEffect(() => {
+    const refreshData = async () => {
+      if (!currentTrainNumber || !autoRefresh) return;
+
+      try {
+        const result = await getLiveTrainStatus(currentTrainNumber);
+        if (result.success || result.data) {
+          setSearchResults(result.data || result);
+          setLastUpdated(new Date());
+        }
+      } catch (error) {
+        console.error('Auto-refresh failed:', error);
+      }
+    };
+
+    // Clear existing interval
+    if (refreshIntervalRef.current) {
+      clearInterval(refreshIntervalRef.current);
+    }
+
+    // Set up new interval if auto-refresh is enabled and we have a train number
+    if (autoRefresh && currentTrainNumber) {
+      refreshIntervalRef.current = setInterval(refreshData, 30000); // 30 seconds
+    }
+
+    // Cleanup on unmount or when dependencies change
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+      }
+    };
+  }, [autoRefresh, currentTrainNumber]);
+
   const handleSearch = async (results) => {
     setLoading(true);
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 500));
     setSearchResults(results);
+    setLastUpdated(new Date());
+
+    // Extract train number from results
+    if (results && !Array.isArray(results)) {
+      setCurrentTrainNumber(results.train_number || results.trainNumber);
+    } else {
+      setCurrentTrainNumber(null);
+    }
+
     setLoading(false);
   };
 
   const handleTrainClick = async (trainNumber) => {
     setLoading(true);
+    setCurrentTrainNumber(trainNumber);
     try {
       const result = await getLiveTrainStatus(trainNumber);
       if (result.success || result.data) {
         setSearchResults(result.data || result);
+        setLastUpdated(new Date());
       }
     } catch (error) {
       console.error('Failed to fetch live status:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const toggleAutoRefresh = () => {
+    setAutoRefresh(!autoRefresh);
   };
 
 
@@ -94,7 +147,45 @@ export default function HomePage() {
 
       {searchResults && !loading && (
         <section ref={resultsRef} className="container" style={{ marginBottom: 'var(--spacing-2xl)', scrollMarginTop: '2rem' }}>
-          <h2 style={{ marginBottom: 'var(--spacing-lg)' }}>Search Results</h2>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 'var(--spacing-lg)',
+            flexWrap: 'wrap',
+            gap: 'var(--spacing-md)',
+          }}>
+            <h2 style={{ margin: 0 }}>Search Results</h2>
+
+            {currentTrainNumber && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 'var(--spacing-md)',
+              }}>
+                {lastUpdated && (
+                  <div style={{
+                    fontSize: 'var(--font-size-sm)',
+                    color: 'var(--color-text-muted)',
+                  }}>
+                    Last updated: {lastUpdated.toLocaleTimeString()}
+                  </div>
+                )}
+                <button
+                  onClick={toggleAutoRefresh}
+                  className={`btn ${autoRefresh ? 'btn-primary' : 'btn-secondary'}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--spacing-xs)',
+                  }}
+                >
+                  {autoRefresh ? '⏸️ Pause' : '▶️ Resume'} Auto-Refresh
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1">
             {/* Check if results is an array (train list) or single train object */}
             {Array.isArray(searchResults) ? (
