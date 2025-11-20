@@ -1,8 +1,21 @@
 'use client';
 
 import { Clock, MapPin, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 export default function TrainCard({ train }) {
+    const currentStationRef = useRef(null);
+
+    // Auto-scroll to current station when component mounts or train changes
+    useEffect(() => {
+        if (currentStationRef.current) {
+            currentStationRef.current.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+        }
+    }, [train?.current_station]);
+
     if (!train) return null;
 
     // Handle different data structures from API
@@ -205,12 +218,16 @@ export default function TrainCard({ train }) {
                             const isLast = index === train.route.length - 1;
 
                             return (
-                                <div key={station.station_code || index} style={{
-                                    display: 'flex',
-                                    gap: 'var(--spacing-sm)',
-                                    position: 'relative',
-                                    paddingBottom: isLast ? 0 : 'var(--spacing-md)',
-                                }}>
+                                <div
+                                    key={station.station_code || index}
+                                    ref={isCurrentStation ? currentStationRef : null}
+                                    style={{
+                                        display: 'flex',
+                                        gap: 'var(--spacing-sm)',
+                                        position: 'relative',
+                                        paddingBottom: isLast ? 0 : 'var(--spacing-md)',
+                                    }}
+                                >
                                     {/* Timeline Line */}
                                     <div style={{
                                         display: 'flex',
