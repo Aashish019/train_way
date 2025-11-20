@@ -1,6 +1,8 @@
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
+import SmoothScroll from '@/components/SmoothScroll';
+
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-sans',
@@ -18,7 +20,12 @@ export const metadata = {
   description: 'Track Indian Railways trains in real-time, view schedules, check delays, and get live updates. Inspired by Where is My Train app.',
   keywords: 'train tracking, Indian Railways, live train status, train schedule, IRCTC, railway tracking',
   authors: [{ name: 'Train Tracker' }],
-  viewport: 'width=device-width, initial-scale=1, maximum-scale=5',
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
   themeColor: '#1e40af',
 };
 
@@ -26,11 +33,21 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/icons/train-icon.svg" />
+        {/* PWA Manifest */}
+        <link rel="manifest" href="/manifest.json" />
+
+        {/* App Icons */}
+        <link rel="icon" href="/icon-192x192.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+        {/* Theme Colors */}
+        <meta name="theme-color" content="#3b82f6" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Train Tracker" />
       </head>
       <body suppressHydrationWarning>
+        <SmoothScroll />
         <nav className="glass" style={{
           position: 'sticky',
           top: 0,
