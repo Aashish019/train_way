@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import SearchBar from '@/components/SearchBar';
 import TrainCard from '@/components/TrainCard';
 import TrainListCard from '@/components/TrainListCard';
+import PNRStatus from '@/components/PNRStatus';
 import { getLiveTrainStatus } from '@/lib/api/trainApi';
 
 export default function HomePage() {
@@ -63,8 +64,9 @@ export default function HomePage() {
     setSearchResults(results);
     setLastUpdated(new Date());
 
-    // Extract train number from results
-    if (results && !Array.isArray(results)) {
+    // Extract train number from results if it's a live status result
+    // PNR results have type: 'pnr'
+    if (results && !Array.isArray(results) && results.type !== 'pnr') {
       setCurrentTrainNumber(results.train_number || results.trainNumber);
     } else {
       setCurrentTrainNumber(null);
@@ -155,7 +157,9 @@ export default function HomePage() {
             flexWrap: 'wrap',
             gap: 'var(--spacing-md)',
           }}>
-            <h2 style={{ margin: 0 }}>Search Results</h2>
+            <h2 style={{ margin: 0 }}>
+              {searchResults.type === 'pnr' ? 'PNR Status' : 'Search Results'}
+            </h2>
 
             {currentTrainNumber && (
               <div style={{
@@ -187,8 +191,10 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1">
-            {/* Check if results is an array (train list) or single train object */}
-            {Array.isArray(searchResults) ? (
+            {/* Check result type */}
+            {searchResults.type === 'pnr' ? (
+              <PNRStatus data={searchResults.data} />
+            ) : Array.isArray(searchResults) ? (
               <TrainListCard trains={searchResults} onTrainClick={handleTrainClick} />
             ) : (
               <TrainCard train={searchResults} />

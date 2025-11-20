@@ -1,5 +1,7 @@
 // Train API Service - Using Next.js API routes to avoid CORS issues
+// Train API Service - Using Next.js API routes to avoid CORS issues
 const BASE_URL = '/api/trains';
+const BASE_PNR_URL = '/api/pnr';
 
 // Cache for API responses
 const cache = new Map();
@@ -229,6 +231,38 @@ export async function searchTrainsBetweenStations(fromStation, toStation, date) 
 export async function getTrainRoute(trainNumber) {
     // Same as getTrainSchedule
     return getTrainSchedule(trainNumber);
+}
+
+/**
+ * Get PNR status
+ * @param {string} pnr - PNR number
+ */
+export async function getPNRStatus(pnr) {
+    if (!pnr) {
+        throw new Error('PNR number is required');
+    }
+
+    const cacheKey = `pnr_status_${pnr}`;
+
+    try {
+        const url = `${BASE_PNR_URL}/status?pnr=${pnr}`;
+        const response = await fetchWithCache(url, cacheKey);
+
+        if (!response.success) {
+            throw new Error(response.error || 'Failed to fetch PNR status');
+        }
+
+        return {
+            success: true,
+            data: response.data,
+        };
+    } catch (error) {
+        console.warn('PNR API failed:', error);
+        return {
+            success: false,
+            error: error.message || 'Failed to fetch PNR status',
+        };
+    }
 }
 
 /**
