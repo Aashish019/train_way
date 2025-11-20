@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-const BASE_URL = 'https://whereismytrain.org.in/api';
+const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://whereismytrain.org.in/api';
 
 export async function GET(request) {
     const { searchParams } = new URL(request.url);
