@@ -5,11 +5,11 @@ import { checkPNRStatus } from 'irctc-connect';
 export const maxDuration = 10; // seconds
 
 // Timeout wrapper for the PNR check
-function withTimeout(promise, timeoutMs = 8000) {
+function withTimeout(promise, timeoutMs = 9000) {
     return Promise.race([
         promise,
         new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('PNR check is taking longer than expected. Please try again.')), timeoutMs)
+            setTimeout(() => reject(new Error('The PNR service is responding slowly. This may happen during peak hours. Please try again in a moment.')), timeoutMs)
         )
     ]);
 }
@@ -26,8 +26,8 @@ export async function GET(request) {
     }
 
     try {
-        // Fetch PNR status with timeout (8 seconds to leave buffer for Vercel's 10s limit)
-        const pnrStatus = await withTimeout(checkPNRStatus(pnr), 8000);
+        // Fetch PNR status with timeout (9 seconds to maximize chances while staying under Vercel's 10s limit)
+        const pnrStatus = await withTimeout(checkPNRStatus(pnr), 9000);
 
         if (!pnrStatus || !pnrStatus.success) {
             return NextResponse.json(
