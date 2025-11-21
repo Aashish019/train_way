@@ -94,32 +94,32 @@ export default function PNRStatus({ data }) {
                 <div className="p-4 space-y-3">
                     {/* Chart Status Pill */}
                     {chart.status && (
-                        <div className={`flex items-center gap-2 text-xs p-2 rounded-lg ${chart.status.includes('Not') ? 'bg-yellow-500/10 text-yellow-400' : 'bg-green-500/10 text-green-400'
+                        <div className={`flex items-center gap-3 text-xs p-2 rounded-lg ${chart.status.includes('Not') ? 'bg-yellow-500/10 text-yellow-400' : 'bg-green-500/10 text-green-400'
                             }`}>
-                            {chart.status.includes('Not') ? <Clock size={15} /> : <CheckCircle size={15} />}
-                            <span className="font-medium">{chart.message || chart.status}</span>
+                            {chart.status.includes('Not') ? <Clock size={16} /> : <CheckCircle size={16} />}
+                            <span className="font-medium ml-1">{chart.message || chart.status}</span>
                         </div>
                     )}
 
                     {/* Passengers Grid */}
                     <div className="grid gap-2">
                         {passengers.map((p, i) => (
-                            <div key={i} className="flex justify-between items-center bg-white/5 p-2.5 rounded-lg hover:bg-white/10 transition-colors">
+                            <div key={i} className="flex justify-between items-center bg-white/5 p-3 rounded-lg hover:bg-white/10 transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center text-xs font-bold text-gray-400 border border-white/5">
-                                        Passenger {i + 1}
+                                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center text-xs font-bold text-gray-400 border border-white/5 shrink-0">
                                     </div>
                                     <div>
-                                        <div className={`text-sm font-bold ${getStatusColor()}`}>
-                                            {p.status}
-                                        </div>
+                                        <div className="text-sm font-medium text-white">Passenger {i + 1}</div>
                                         {p.berthType && p.berthType !== 'N/A' && (
                                             <div className="text-[10px] text-gray-500">{p.berthType}</div>
                                         )}
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-xs font-medium text-white bg-white/10 px-2 py-1 rounded">
+                                    <div className={`text-sm font-bold ${getStatusColor()}`}>
+                                        {p.status}
+                                    </div>
+                                    <div className="text-xs font-medium text-white bg-white/10 px-2 py-0.5 rounded mt-1 inline-block">
                                         {p.seat || 'WL'}
                                     </div>
                                 </div>
