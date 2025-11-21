@@ -23,7 +23,16 @@ async function fetchWithCache(url, cacheKey) {
         const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error(`API Error: ${response.status} ${response.statusText}`);
+            let errorMessage = `API Error: ${response.status} ${response.statusText}`;
+            try {
+                const errorData = await response.json();
+                if (errorData.error) {
+                    errorMessage = errorData.error;
+                }
+            } catch (e) {
+                // If parsing JSON fails, use the status text (likely HTML 404 or 500)
+            }
+            throw new Error(errorMessage);
         }
 
         const data = await response.json();
